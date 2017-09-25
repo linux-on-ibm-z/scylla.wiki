@@ -91,6 +91,69 @@ $ make -j 8
 $ make install
 ```
 
+### Install Crypto++
+
+```bash
+$ mkdir cryptopp
+$ cd cryptopp
+$ wget https://www.cryptopp.com/cryptopp565.zip
+$ unzip cryptopp565.zip
+$ CXXFLAGS="-std=c++11 -g -O2" make
+$ make install
+```
+
+### Install LZ4
+
+```bash
+$ mkdir lz4
+$ cd lz4
+$ wget https://github.com/lz4/lz4/archive/v1.7.5.tar.gz
+$ tar -xzf v1.7.5.tar.gz
+$ cd lz4-1.7.5
+$ CC=gcc CFLAGS="-g -O3" make install
+```
+
+### Install yaml-cpp
+
+```bash
+$ mkdir yaml-cpp
+$ cd yaml-cpp
+$ wget https://github.com/jbeder/yaml-cpp/archive/yaml-cpp-0.5.3.tar.gz
+$ tar -xzf yaml-cpp-0.5.3.tar.gz
+$ mkdir yaml-cpp-yaml-cpp-0.5.3/build
+$ cd yaml-cpp-yaml-cpp-0.5.3/build
+$ CMAKE_CXX_FLAGS='-std=c++11' cmake ..
+$ make
+$ make install
+```
+
+### Install Antlr 3
+
+```bash
+$ mkdir antlr3
+$ cd antlr3
+$ wget https://github.com/antlr/antlr3/archive/3.5.2.tar.gz
+$ tar -xzf 3.5.2.tar.gz
+$ cd antlr3-3.5.2/antlr-complete
+$ MAVEN_OPTS="-Xmx4G" mvn
+$ echo 'java -cp '`pwd`'/target/antlr-complete-3.5.2.jar org.antlr.Tool $@' > /usr/local/bin/antlr3
+$ chmod +x /usr/local/bin/antlr3
+```
+
+### Install Protobuf
+
+```bash
+$ mkdir protobuf
+$ cd protobuf
+$ wget https://github.com/google/protobuf/archive/v3.3.0.tar.gz
+$ tar -xzf v3.3.0.tar.gz
+$ cd protobuf-3.3.0
+$ ./autogen.sh
+$ ./configure
+$ make -j 8
+$ make check
+$ make install
+```
 
 ### Install GCC 7
 
@@ -150,5 +213,4 @@ Once the patches have been applied we can continue with the build.
 $ ./bootstrap.sh
 $ ./b2 toolset=gcc variant=release link=static runtime-link=static threading=multi cxxflags="-g -std=c++11" --prefix=/usr/local/ install
 ```
-
 
