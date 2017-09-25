@@ -63,21 +63,6 @@ $ ./configure.py --bootstrap
 $ cp ninja /usr/local/bin
 ```
 
-### Install jsoncpp
-
-```bash
-$ mkdir jsoncpp
-$ cd jsoncpp
-$ wget https://github.com/open-source-parsers/jsoncpp/archive/1.7.7.tar.gz
-$ tar -xzf 1.7.7.tar.gz
-$ cd jsoncpp-1.7.7
-$ mkdir -p build/release
-$ cd build/release
-$ cmake ../.. -DCMAKE_CXX_COMPILER=/opt/gcc-7.2.0/bin/g++
-$ make -j 8
-$ make install
-```
-
 ### Install Ragel
 
 ```bash
@@ -113,20 +98,6 @@ $ cd lz4-1.7.5
 $ CC=gcc CFLAGS="-g -O3" make install
 ```
 
-### Install yaml-cpp
-
-```bash
-$ mkdir yaml-cpp
-$ cd yaml-cpp
-$ wget https://github.com/jbeder/yaml-cpp/archive/yaml-cpp-0.5.3.tar.gz
-$ tar -xzf yaml-cpp-0.5.3.tar.gz
-$ mkdir yaml-cpp-yaml-cpp-0.5.3/build
-$ cd yaml-cpp-yaml-cpp-0.5.3/build
-$ CMAKE_CXX_FLAGS='-std=c++11' cmake ..
-$ make
-$ make install
-```
-
 ### Install Antlr 3
 
 ```bash
@@ -140,21 +111,6 @@ $ cd antlr-complete
 $ MAVEN_OPTS="-Xmx4G" mvn
 $ echo 'java -cp '`pwd`'/target/antlr-complete-3.5.2.jar org.antlr.Tool $@' > /usr/local/bin/antlr3
 $ chmod +x /usr/local/bin/antlr3
-```
-
-### Install Protobuf
-
-```bash
-$ mkdir protobuf
-$ cd protobuf
-$ wget https://github.com/google/protobuf/archive/v3.3.0.tar.gz
-$ tar -xzf v3.3.0.tar.gz
-$ cd protobuf-3.3.0
-$ ./autogen.sh
-$ ./configure
-$ make -j 8
-$ make check
-$ make install
 ```
 
 ### Install GCC 7
@@ -226,6 +182,50 @@ $ tar -xzf thrift-0.9.3.tar.gz
 $ cd thrift-0.9.3
 $ ./configure --without-lua --without-go
 $ make -j 8
+$ make install
+```
+
+### Install yaml-cpp
+
+```bash
+$ mkdir yaml-cpp
+$ cd yaml-cpp
+$ wget https://github.com/jbeder/yaml-cpp/archive/yaml-cpp-0.5.3.tar.gz
+$ tar -xzf yaml-cpp-0.5.3.tar.gz
+$ mkdir yaml-cpp-yaml-cpp-0.5.3/build
+$ cd yaml-cpp-yaml-cpp-0.5.3/build
+$ cmake .. -DCMAKE_CXX_COMPILER=/opt/gcc-7.2.0/bin/g++
+$ make
+$ make install
+```
+
+### Install jsoncpp
+
+```bash
+$ mkdir jsoncpp
+$ cd jsoncpp
+$ wget https://github.com/open-source-parsers/jsoncpp/archive/1.7.7.tar.gz
+$ tar -xzf 1.7.7.tar.gz
+$ cd jsoncpp-1.7.7
+$ mkdir -p build/release
+$ cd build/release
+$ cmake ../.. -DCMAKE_CXX_COMPILER=/opt/gcc-7.2.0/bin/g++
+$ make -j 8
+$ make install
+```
+
+### Install Protobuf
+
+```bash
+$ mkdir protobuf
+$ cd protobuf
+$ wget https://github.com/google/protobuf/archive/v3.3.0.tar.gz
+$ tar -xzf v3.3.0.tar.gz
+$ cd protobuf-3.3.0
+$ ./autogen.sh
+$ ./configure
+$ make -j 8
+$ make check
 $ make install
 ```
 
