@@ -1,4 +1,4 @@
-# ScyllaDB on LinuxONE
+# ScyllaDB 2.0 RC2 on LinuxONE
 
 ## Pre-requisites
 
@@ -134,7 +134,9 @@ $ mkdir antlr3
 $ cd antlr3
 $ wget https://github.com/antlr/antlr3/archive/3.5.2.tar.gz
 $ tar -xzf 3.5.2.tar.gz
-$ cd antlr3-3.5.2/antlr-complete
+$ cd antlr3-3.5.2
+$ cp runtime/Cpp/include/antlr3* /usr/local/include/
+$ cd antlr-complete
 $ MAVEN_OPTS="-Xmx4G" mvn
 $ echo 'java -cp '`pwd`'/target/antlr-complete-3.5.2.jar org.antlr.Tool $@' > /usr/local/bin/antlr3
 $ chmod +x /usr/local/bin/antlr3
@@ -214,3 +216,23 @@ $ ./bootstrap.sh
 $ ./b2 toolset=gcc variant=release link=static runtime-link=static threading=multi cxxflags="-g -std=c++11" --prefix=/usr/local/ install
 ```
 
+### Install Thrift 0.9
+
+```bash
+$ mkdir thrift
+$ cd thrift
+$ wget http://archive.apache.org/dist/thrift/0.9.3/thrift-0.9.3.tar.gz
+$ tar -xzf thrift-0.9.3.tar.gz
+$ cd thrift-0.9.3
+$ ./configure --without-lua --without-go
+$ make -j 8
+$ make install
+```
+
+### ScyllaDB
+
+```bash
+$ git clone https://github.com/linux-on-ibm-z/scylla
+$ cd scylla
+$ git submodule init
+$ git submodule update --init --recursive
