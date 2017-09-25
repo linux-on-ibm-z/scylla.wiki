@@ -231,8 +231,14 @@ $ make install
 
 ### ScyllaDB
 
+The following command will build a binary targeting z13 and newer machines. You can override the target by modifying the `--target` flag.
+
 ```bash
 $ git clone https://github.com/linux-on-ibm-z/scylla
 $ cd scylla
 $ git submodule init
 $ git submodule update --init --recursive
+$ ./configure.py --mode=release --target=z13 --cflags='-fsigned-char' --debuginfo 1 \
+                 --static-boost --static-thrift --static-stdc++
+$ ninja -j 8
+```
