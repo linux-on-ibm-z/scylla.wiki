@@ -4,6 +4,10 @@
 
 * RHEL 7.4
 
+We strongly suggest using a large machine with at least 8 cores and 32 GB RAM. If you decide to use a smaller machine you may need to reduce the amount of parallelism `make` is allowed to use by varying the `-j` parameter.
+
+The following instructions assume the `root` user.
+
 ## Install Dependencies
 
 ### Install packages
@@ -11,10 +15,84 @@
 ```bash
 $ yum install ant java-1.8.0-openjdk-devel python-devel gnutls-devel libaio-devel systemtap-sdt-devel \
               lksctp-tools-devel xfsprogs-devel snappy-devel libyaml-devel maven cmake openssl-devel  \
-              perl-devel c-ares libevent-devel libyaml-devel gmp-devel mpfr-devel libmpcdec
+              perl-devel c-ares libevent-devel libyaml-devel gmp-devel mpfr-devel libmpcdec xz-devel
 ```
 
-### Install GCC 7.2
+### Install Python 3
+
+The scripts shipped with ScyllaDB, including the build scripts, require python3.
+
+```bash
+$ mkdir python3
+$ cd python3
+$ wget https://www.python.org/ftp/python/3.6.2/Python-3.6.2.tgz
+$ tar -xf Python-3.6.2.tgz
+$ cd Python-3.6.2
+$ ./configure
+$ make -j 8
+```
+
+Some scripts directly reference `/usr/bin/python3` so we need to create that as well.
+
+```bash
+$ ln -sf `pwd`/python /usr/bin/python3
+```
+
+### Install pyparsing
+
+```bash
+$ mkdir pyparsing
+$ cd pyparsing
+$ wget https://sourceforge.net/projects/pyparsing/files/pyparsing/pyparsing-2.2.0/pyparsing-2.2.0.tar.gz
+$ tar -xf pyparsing-2.2.0.tar.gz
+$ cd pyparsing-2.2.0
+$ python3 setup.py install
+```
+
+### Install Ninja
+
+ScyllaDB uses `ninja` to manage builds.
+
+```bash
+$ mkdir ninja
+$ cd ninja
+$ wget https://github.com/ninja-build/ninja/archive/v1.7.2.zip
+$ unzip v1.7.2.zip
+$ cd ninja-1.7.2
+$ ./configure.py --bootstrap
+$ cp ninja /usr/local/bin
+```
+
+### Install jsoncpp
+
+```bash
+$ mkdir jsoncpp
+$ cd jsoncpp
+$ wget https://github.com/open-source-parsers/jsoncpp/archive/1.7.7.tar.gz
+$ tar -xzf 1.7.7.tar.gz
+$ cd jsoncpp-1.7.7
+$ mkdir -p build/release
+$ cd build/release
+$ cmake ../.. -DCMAKE_CXX_COMPILER=/opt/gcc-7.2.0/bin/g++
+$ make -j 8
+$ make install
+```
+
+### Install Ragel
+
+```bash
+$ mkdir ragel
+$ cd ragel
+$ wget http://www.colm.net/files/ragel/ragel-6.10.tar.gz
+$ tar -xzf ragel-6.10.tar.gz
+$ cd ragel-6.10
+$ ./configure
+$ make -j 8
+$ make install
+```
+
+
+### Install GCC 7
 
 ScyllaDB requires GCC 7.x for C++14 and over-alignment support. We will use this version of GCC to install all of ScyllaDB's other dependencies.
 
@@ -39,4 +117,38 @@ Once GCC 7.2 has been installed we need to set up our environment to use it. You
 ```bash
 $ export PATH=/opt/gcc-7.2.0/bin:"$PATH"
 $ export LD_LIBRARY_PATH=/opt/gcc-7.2.0/lib64:"$LD_LIBRARY_PATH"
+$ export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig/
 ```
+
+### Install Boost
+
+```bash
+$ mkdir boost
+$ cd boost
+$ wget https://dl.bintray.com/boostorg/release/1.64.0/source/boost_1_64_0.tar.gz
+$ tar -xf boost_1_64_0.tar.gz
+$ cd boost_1_64_0
+```
+
+We need to patch a couple of files to work around https://svn.boost.org/trac/boost/ticket/12982.
+
+```bash
+$ sed -i 's/array\.hpp/array_wrapper.hpp/g' boost/numeric/ublas/matrix.hpp
+$ sed -i 's/array\.hpp/array_wrapper.hpp/g' boost/numeric/ublas/storage.hpp
+```
+
+For optimal performance we also need to patch lockfree queues.
+
+```bash
+$ sed -i 's/BOOST_LOCKFREE_CACHELINE_BYTES 64/BOOST_LOCKFREE_CACHELINE_BYTES 256/g' \
+       boost/lockfree/detail/prefix.hpp
+```
+
+Once the patches have been applied we can continue with the build.
+
+```bash
+$ ./bootstrap.sh
+$ ./b2 toolset=gcc variant=release link=static runtime-link=static threading=multi cxxflags="-g -std=c++11" --prefix=/usr/local/ install
+```
+
+
