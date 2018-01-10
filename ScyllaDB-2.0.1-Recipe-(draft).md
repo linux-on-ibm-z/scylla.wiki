@@ -4,31 +4,36 @@
 
 ScyllaDB has been successfully built on the following Linux distributions:
 
-* RHEL 7.4
+* RHEL (7.4)
 
 Ensure that the kernel you are using is the latest available.
 
 General Notes:
 * _ScyllaDB and its dependencies are large projects and take a significant amount of time to build. The build can be sped up on large systems by increasing the `-j` parameter passed to make and/or ninja. The build was tested on a machine with 8 vCPUs and 32GB RAM._
 * _Building ScyllaDB takes a large amount of disk space. Ensure you have at least 75GB available on the filesystem you are using. Significantly more space will be necessary if you wish to add debug information to the test binaries._
+* _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writeable directory anywhere you'd like to place it._
 
 The following instructions assume the `root` user.
 
-## Install Dependencies
+## 1) Install Dependencies
 
-### Install packages
+### 1.1) Install packages
+
+* RHEL (7.4):
 
 ```bash
 yum install ant java-1.8.0-openjdk-devel python-devel gnutls-devel libaio-devel systemtap-sdt-devel \
             lksctp-tools-devel xfsprogs-devel snappy-devel libyaml-devel maven cmake openssl-devel  \
-            perl-devel c-ares libevent-devel libyaml-devel gmp-devel mpfr-devel libmpcdec xz-devel
+            perl-devel c-ares libevent-devel libyaml-devel gmp-devel mpfr-devel libmpcdec xz-devel  \
+            automake gcc git make texinfo
 ```
 
-### Install Python 3
+### 1.2) Install Python 3
 
 The scripts shipped with ScyllaDB, including the build scripts, require python3.
 
 ```bash
+cd /<source_root>/
 mkdir python3
 cd python3
 wget https://www.python.org/ftp/python/3.6.2/Python-3.6.2.tgz
@@ -44,9 +49,10 @@ Some scripts directly reference `/usr/bin/python3` so we need to create that as 
 ln -sf `pwd`/python /usr/bin/python3
 ```
 
-### Install pyparsing
+### 1.3) Install pyparsing
 
 ```bash
+cd /<source_root>/
 mkdir pyparsing
 cd pyparsing
 wget https://sourceforge.net/projects/pyparsing/files/pyparsing/pyparsing-2.2.0/pyparsing-2.2.0.tar.gz
@@ -55,11 +61,12 @@ cd pyparsing-2.2.0
 python3 setup.py install
 ```
 
-### Install Ninja
+### 1.4) Install Ninja
 
 ScyllaDB uses `ninja` to manage builds.
 
 ```bash
+cd /<source_root>/
 mkdir ninja
 cd ninja
 wget https://github.com/ninja-build/ninja/archive/v1.7.2.zip
@@ -69,9 +76,10 @@ cd ninja-1.7.2
 cp ninja /usr/local/bin
 ```
 
-### Install Ragel
+### 1.5) Install Ragel
 
 ```bash
+cd /<source_root>/
 mkdir ragel
 cd ragel
 wget http://www.colm.net/files/ragel/ragel-6.10.tar.gz
@@ -82,9 +90,10 @@ make -j 8
 make install
 ```
 
-### Install Crypto++
+### 1.6) Install Crypto++
 
 ```bash
+cd /<source_root>/
 mkdir cryptopp
 cd cryptopp
 wget https://www.cryptopp.com/cryptopp565.zip
@@ -93,9 +102,10 @@ CXXFLAGS="-std=c++11 -g -O2" make
 make install
 ```
 
-### Install LZ4
+### 1.7) Install LZ4
 
 ```bash
+cd /<source_root>/
 mkdir lz4
 cd lz4
 wget https://github.com/lz4/lz4/archive/v1.7.5.tar.gz
@@ -104,9 +114,10 @@ cd lz4-1.7.5
 CC=gcc CFLAGS="-g -O3" make install
 ```
 
-### Install Antlr 3
+### 1.8) Install Antlr 3
 
 ```bash
+cd /<source_root>/
 mkdir antlr3
 cd antlr3
 wget https://github.com/antlr/antlr3/archive/3.5.2.tar.gz
@@ -118,12 +129,26 @@ MAVEN_OPTS="-Xmx4G" mvn
 echo 'java -cp '`pwd`'/target/antlr-complete-3.5.2.jar org.antlr.Tool $@' > /usr/local/bin/antlr3
 chmod +x /usr/local/bin/antlr3
 ```
+### 1.9) Install libunwind
 
-### Install GCC 7
+Libunwind is required so that ScyllaDB can generate stack traces when something goes wrong. A more detailed recipe may be found here: https://github.com/linux-on-ibm-z/docs/wiki/Building-libunwind.
+
+```
+cd /<source_root>/
+git clone https://github.com/linux-on-ibm-z/libunwind
+cd libunwind
+git checkout s390x-rebased
+./autogen.sh
+./configure
+make install
+```
+
+### 1.10) Install GCC 7
 
 ScyllaDB requires GCC 7.x for C++14 and over-alignment support. We will use this version of GCC to install all of ScyllaDB's other dependencies.
 
 ```bash
+cd /<source_root>/
 mkdir gcc
 cd gcc
 wget https://ftpmirror.gnu.org/gcc/gcc-7.2.0/gcc-7.2.0.tar.xz
@@ -147,9 +172,10 @@ export LD_LIBRARY_PATH=/opt/gcc-7.2.0/lib64:"$LD_LIBRARY_PATH"
 export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig/
 ```
 
-### Install Boost
+### 1.11) Install Boost
 
 ```bash
+cd /<source_root>/
 mkdir boost
 cd boost
 wget https://dl.bintray.com/boostorg/release/1.64.0/source/boost_1_64_0.tar.gz
@@ -178,9 +204,10 @@ Once the patches have been applied we can continue with the build.
 ./b2 toolset=gcc variant=release link=static runtime-link=static threading=multi cxxflags="-g -std=c++11" --prefix=/usr/local/ install
 ```
 
-### Install Thrift 0.9
+### 1.12) Install Thrift 0.9.3
 
 ```bash
+cd /<source_root>/
 mkdir thrift
 cd thrift
 wget http://archive.apache.org/dist/thrift/0.9.3/thrift-0.9.3.tar.gz
@@ -191,9 +218,10 @@ make -j 8
 make install
 ```
 
-### Install yaml-cpp
+### 1.13) Install yaml-cpp
 
 ```bash
+cd /<source_root>/
 mkdir yaml-cpp
 cd yaml-cpp
 wget https://github.com/jbeder/yaml-cpp/archive/yaml-cpp-0.5.3.tar.gz
@@ -205,9 +233,10 @@ make
 make install
 ```
 
-### Install jsoncpp
+### 1.14) Install jsoncpp
 
 ```bash
+cd /<source_root>/
 mkdir jsoncpp
 cd jsoncpp
 wget https://github.com/open-source-parsers/jsoncpp/archive/1.7.7.tar.gz
@@ -220,9 +249,10 @@ make -j 8
 make install
 ```
 
-### Install Protobuf
+### 1.15) Install Protobuf
 
 ```bash
+cd /<source_root>/
 mkdir protobuf
 cd protobuf
 wget https://github.com/google/protobuf/archive/v3.3.0.tar.gz
@@ -235,12 +265,13 @@ make check
 make install
 ```
 
-### ScyllaDB
+### 2) Build ScyllaDB
 
 The following command will build a binary targeting z13 and newer machines. You can override the target by modifying the `--target` flag. We link ScyllaDB statically in this example because that makes it easier to
 run the binary on other machines.
 
 ```bash
+cd /<source_root>/
 git clone https://github.com/linux-on-ibm-z/scylla
 cd scylla
 git checkout 2.0.1-s390x
