@@ -292,3 +292,12 @@ export LD_LIBRARY_PATH=/opt/gcc-7.2.0/lib64:/usr/local/lib:"$LD_LIBRARY_PATH"
 ```
 
 All 62 tests are expected to pass.
+
+### 4) Performance Tuning
+
+The performance scripts that ship with ScyllaDB don't fully support LinuxONE at this stage. To maximize performance receive packet steering (RPS) should be enabled on network adapters.
+
+### References
+
+https://www.scylladb.com/
+https://github.com/scylladb/scylla/blob/master/HACKING.md
