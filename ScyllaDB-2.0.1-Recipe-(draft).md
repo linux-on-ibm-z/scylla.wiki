@@ -6,7 +6,7 @@ ScyllaDB has been successfully built on the following Linux distributions:
 
 * RHEL (7.4)
 
-Ensure that the kernel you are using is the latest available.
+Ensure that the kernel you are using is the latest available. The command `sudo -i` can be used to enter commands as root.
 
 General Notes:
 * _ScyllaDB and its dependencies are large projects and take a significant amount of time to build. The build can be sped up on large systems by increasing the `-j` parameter passed to make and/or ninja. The build was tested on a machine with 8 vCPUs and 32GB RAM._
