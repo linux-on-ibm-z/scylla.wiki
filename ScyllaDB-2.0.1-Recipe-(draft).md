@@ -1,5 +1,7 @@
 # Building ScyllaDB 2.0.1 on LinuxONE
 
+ScyllaDB is a high performance distributed NoSQL database. For more information see the ScyllaDB website: http://www.scylladb.com.
+
 ## Pre-requisites
 
 ScyllaDB has been successfully built on the following Linux distributions:
@@ -306,7 +308,28 @@ All 62 tests are expected to pass.
 
 The performance tuning scripts that ship with ScyllaDB don't fully support LinuxONE at this stage. To maximize performance receive packet steering (RPS) should be enabled on network adapters.
 
+## 5) Run ScyllaDB
+
+The `scylla` binary can be found at `/<source_root>/build/release/scylla`. To run it the `LD_LIBRARY_PATH` needs to be set up as follows:
+
+```bash
+export LD_LIBRARY_PATH=/opt/gcc-7.2.0/lib64:/usr/local/lib:"$LD_LIBRARY_PATH"
+/<source_root>/scylla/build/release/scylla --help
+```
+
+To run the binary on a different machine it can be easier to copy across only the shared libraries that are needed at runtime and setup `LD_LIBRARY_PATH` to point at them. For example:
+
+```
+/opt/gcc-7.2.0/lib64/libstdc++.so.6
+/opt/gcc-7.2.0/lib64/libgcc_s.so.1
+/usr/local/lib/liblz4.so.1
+/usr/local/lib/libunwind.so.8
+/usr/local/lib/libprotobuf.so.13
+```
+
+For more information on how to run and test ScyllaDB see the links below.
+
 ## References
 
-* https://www.scylladb.com/
+* http://www.scylladb.com/
 * https://github.com/scylladb/scylla/blob/master/HACKING.md
