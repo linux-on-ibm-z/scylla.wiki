@@ -135,7 +135,7 @@ chmod +x /usr/local/bin/antlr3
 
 Libunwind is required so that ScyllaDB can generate stack traces when something goes wrong. A more detailed recipe may be found here: https://github.com/linux-on-ibm-z/docs/wiki/Building-libunwind.
 
-```
+```bash
 cd /<source_root>/
 git clone https://github.com/linux-on-ibm-z/libunwind
 cd libunwind
