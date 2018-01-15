@@ -19,7 +19,7 @@ The following instructions assume the `root` user. The command `sudo -i` can be 
 
 ## 1) Install Dependencies
 
-### 1.1) Install packages
+### 1.1) Install pre-built packages
 
 * RHEL (7.4):
 
@@ -53,6 +53,8 @@ ln -sf `pwd`/python /usr/bin/python3
 
 ### 1.3) Install pyparsing
 
+Pyparsing is a python library for building parsers.
+
 ```bash
 cd /<source_root>/
 mkdir pyparsing
@@ -80,6 +82,8 @@ cp ninja /usr/local/bin
 
 ### 1.5) Install Ragel
 
+Ragel is a state machine compiler for regular expressions.
+
 ```bash
 cd /<source_root>/
 mkdir ragel
@@ -94,6 +98,8 @@ make install
 
 ### 1.6) Install Crypto++
 
+Crypto++ is a library of cryptographic algorithms in C++.
+
 ```bash
 cd /<source_root>/
 mkdir cryptopp
@@ -106,6 +112,8 @@ make install
 
 ### 1.7) Install LZ4
 
+LZ4 is a compression library.
+
 ```bash
 cd /<source_root>/
 mkdir lz4
@@ -117,6 +125,8 @@ CC=gcc CFLAGS="-g -O3" make install
 ```
 
 ### 1.8) Install Antlr 3
+
+Antlr is a parser generator.
 
 ```bash
 cd /<source_root>/
@@ -176,6 +186,8 @@ export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig/
 
 ### 1.11) Install Boost
 
+Boost is a suite of C++ libraries that ScyllaDB makes use of.
+
 ```bash
 cd /<source_root>/
 mkdir boost
@@ -208,6 +220,8 @@ Once the patches have been applied we can continue with the build.
 
 ### 1.12) Install Thrift 0.9.3
 
+Thrift is a framework for services and is an alternative to CQL.
+
 ```bash
 cd /<source_root>/
 mkdir thrift
@@ -221,6 +235,8 @@ make install
 ```
 
 ### 1.13) Install yaml-cpp
+
+YAML library for C++.
 
 ```bash
 cd /<source_root>/
@@ -237,6 +253,8 @@ make install
 
 ### 1.14) Install jsoncpp
 
+JSON library for C++.
+
 ```bash
 cd /<source_root>/
 mkdir jsoncpp
@@ -252,6 +270,8 @@ make install
 ```
 
 ### 1.15) Install Protobuf
+
+Protobuf is a serialization library.
 
 ```bash
 cd /<source_root>/
