@@ -15,8 +15,6 @@ General Notes:
 * _Building ScyllaDB takes a large amount of disk space. Ensure you have at least 75GB available on the filesystem you are using. Significantly more space will be necessary if you wish to add debug information to the test binaries._
 * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writeable directory anywhere you'd like to place it._
 
-The following instructions assume the `root` user. The command `sudo -i` can be used to enter commands as root.
-
 ## 1) Install Dependencies and Set Up Environment
 
 ### 1.1) Install Packages
