@@ -27,7 +27,7 @@ sudo yum-config-manager --enable rhel-server-rhscl-7-rpms
 sudo yum install ant java-1.8.0-openjdk-devel python-devel gnutls-devel libaio-devel systemtap-sdt-devel \
                  lksctp-tools-devel xfsprogs-devel snappy-devel libyaml-devel maven cmake openssl-devel  \
                  perl-devel libevent-devel libyaml-devel gmp-devel mpfr-devel libmpcdec xz-devel  \
-                 automake gcc git make texinfo devtoolset-7 rh-python36
+                 automake gcc git make texinfo protobuf-devel lz4-devel devtoolset-7 rh-python36
 ```
 ### 1.2) Enable Software Collections
 
@@ -40,6 +40,12 @@ These commands will enable Python 3 and GCC 7. The changes are not persistent an
 ```
 scl enable rh-python36 bash
 scl enable devtoolset-7 bash
+```
+
+Some scripts require `/usr/bin/python3` to exist. Create the link using a command like this:
+
+```
+sudo ln -sf "$(which python)" /usr/bin/python3
 ```
 
 ### 1.3) Install pyparsing
@@ -156,7 +162,22 @@ make -j 8
 sudo make install
 ```
 
-### 1.10) Install jsoncpp
+### 1.10) Install yaml-cpp
+
+```
+cd /<source_root>/
+mkdir yaml-cpp
+cd yaml-cpp
+wget https://github.com/jbeder/yaml-cpp/archive/yaml-cpp-0.5.3.tar.gz
+tar -xzf yaml-cpp-0.5.3.tar.gz
+mkdir yaml-cpp-yaml-cpp-0.5.3/build
+cd yaml-cpp-yaml-cpp-0.5.3/build
+cmake .. -DCMAKE_CXX_COMPILER=/opt/gcc-7.2.0/bin/g++
+make
+sudo make install
+```
+
+### 1.11) Install jsoncpp
 
 JSON library for C++.
 
@@ -189,7 +210,7 @@ git submodule update --init --recursive
 
 ### 2.2) Configure and compile ScyllaDB
 
-The following commands will build a release binary targeting z13 and newer machines. You can override the target (e.g. to target a zEC12 or z13) by modifying the `--target` flag. Boost and Thrift are linked into ScyllaDB statically in this example.
+The following commands will build a release binary that is optimized for, and will only run on, a z14. You can override the target (e.g. to target a z196, zEC12 or z13) by modifying the `--target` flag. It is _not_ recommended to omit the flag since GCC 7 may not have been compiled with a good standard set of flags. Boost and Thrift are linked into ScyllaDB statically in this example.
 
 ```bash
 cd /<source_root>/scylla
