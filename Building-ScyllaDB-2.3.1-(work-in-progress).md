@@ -113,8 +113,8 @@ cd antlr3-3.5.2
 cp runtime/Cpp/include/antlr3* /usr/local/include/
 cd antlr-complete
 MAVEN_OPTS="-Xmx4G" mvn
-echo 'java -cp '`pwd`'/target/antlr-complete-3.5.2.jar org.antlr.Tool $@' > /usr/local/bin/antlr3
-chmod +x /usr/local/bin/antlr3
+echo 'java -cp '"$(pwd)"'/target/antlr-complete-3.5.2.jar org.antlr.Tool $@' | sudo tee /usr/local/bin/antlr3
+sudo chmod +x /usr/local/bin/antlr3
 ```
 
 ### 1.8) Install Boost
