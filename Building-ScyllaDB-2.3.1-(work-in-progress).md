@@ -26,8 +26,9 @@ sudo yum install ant java-1.8.0-openjdk-devel python-devel gnutls-devel libaio-d
                  lksctp-tools-devel xfsprogs-devel snappy-devel libyaml-devel maven cmake openssl-devel  \
                  perl-devel libevent-devel libyaml-devel gmp-devel mpfr-devel libmpcdec xz-devel  \
                  automake gcc git make texinfo protobuf-devel lz4-devel devtoolset-7 rh-python36 \
-                 wget libatomic libatomic libatomic_ops-devel
+                 wget libatomic libatomic_ops-devel
 ```
+
 ### 1.2) Enable Software Collections
 
 * RHEL (7.5):
