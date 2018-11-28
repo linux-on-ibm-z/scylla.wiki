@@ -25,7 +25,8 @@ sudo yum-config-manager --enable rhel-server-rhscl-7-rpms
 sudo yum install ant java-1.8.0-openjdk-devel python-devel gnutls-devel libaio-devel systemtap-sdt-devel \
                  lksctp-tools-devel xfsprogs-devel snappy-devel libyaml-devel maven cmake openssl-devel  \
                  perl-devel libevent-devel libyaml-devel gmp-devel mpfr-devel libmpcdec xz-devel  \
-                 automake gcc git make texinfo protobuf-devel lz4-devel devtoolset-7 rh-python36
+                 automake gcc git make texinfo protobuf-devel lz4-devel devtoolset-7 rh-python36 \
+                 wget libatomic libatomic libatomic_ops-devel
 ```
 ### 1.2) Enable Software Collections
 
@@ -110,7 +111,7 @@ cd antlr3
 wget https://github.com/antlr/antlr3/archive/3.5.2.tar.gz
 tar -xzf 3.5.2.tar.gz
 cd antlr3-3.5.2
-cp runtime/Cpp/include/antlr3* /usr/local/include/
+sudo cp runtime/Cpp/include/antlr3* /usr/local/include/
 cd antlr-complete
 MAVEN_OPTS="-Xmx4G" mvn
 echo 'java -cp '"$(pwd)"'/target/antlr-complete-3.5.2.jar org.antlr.Tool $@' | sudo tee /usr/local/bin/antlr3
@@ -160,22 +161,40 @@ make -j 8
 sudo make install
 ```
 
-### 1.10) Install yaml-cpp
+### 1.10) Install cmake with ninja support
+
+ScyllaDB requires a version of CMake with support for the Ninja build system.
+
+```
+cd /<source_root>/
+mkdir cmake
+cd cmake
+wget https://github.com/Kitware/CMake/releases/download/v3.12.4/cmake-3.12.4.tar.gz
+tar -xf cmake-3.12.4.tar.gz
+cd cmake-3.12.4
+./bootstrap
+make
+sudo make install
+```
+
+### 1.11) Install yaml-cpp
+
+YAML library for C++.
 
 ```
 cd /<source_root>/
 mkdir yaml-cpp
 cd yaml-cpp
-wget https://github.com/jbeder/yaml-cpp/archive/yaml-cpp-0.5.3.tar.gz
-tar -xzf yaml-cpp-0.5.3.tar.gz
-mkdir yaml-cpp-yaml-cpp-0.5.3/build
-cd yaml-cpp-yaml-cpp-0.5.3/build
-cmake .. -DCMAKE_CXX_COMPILER=/opt/gcc-7.2.0/bin/g++
+wget https://github.com/jbeder/yaml-cpp/archive/yaml-cpp-0.6.2.tar.gz
+tar -xzf yaml-cpp-0.6.2.tar.gz
+mkdir yaml-cpp-yaml-cpp-0.6.2/build
+cd yaml-cpp-yaml-cpp-0.6.2/build
+cmake ..
 make
 sudo make install
 ```
 
-### 1.11) Install jsoncpp
+### 1.12) Install jsoncpp
 
 JSON library for C++.
 
@@ -201,7 +220,7 @@ The following commands will clone the repository for v2.3.1 and initialize its s
 
 ```bash
 cd /<source_root>/
-git clone -b branch-2.3.x-s390x https://github.com/linux-on-ibm-z/scylla
+git clone -b branch-2.3-s390x https://github.com/linux-on-ibm-z/scylla
 cd scylla
 git submodule update --init --recursive
 ```
@@ -212,6 +231,8 @@ The following commands will build a release binary that is optimized for, and wi
 
 ```bash
 cd /<source_root>/scylla
+export PATH=/usr/local/bin:"$PATH" # for latest cmake
+export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig/
 ./configure.py --mode=release --target=z14 --debuginfo 1 --static --static-boost --static-thrift
 ninja -j 8
 ```
